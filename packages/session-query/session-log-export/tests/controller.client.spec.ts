@@ -13,7 +13,7 @@ afterEach(() => {
 })
 
 describe('SessionLogDownloadController', () => {
-  it('downloads the host ZIP and publishes one shared success state', async () => {
+  it('downloads the host ZIP and dismisses the shared dialog', async () => {
     const fetcher = vi.fn(async () => new Response('zip', { status: 200 }))
     const save = vi.fn()
     const controller = new SessionLogDownloadController(fetcher, save)
@@ -32,7 +32,7 @@ describe('SessionLogDownloadController', () => {
       'dsh-session-session-export-controller.zip',
     )
     expect(controller.store.getSnapshot().bySession[SID]).toEqual({
-      open: true, status: 'success', error: null,
+      open: false, status: 'success', error: null,
     })
   })
 
@@ -120,7 +120,7 @@ describe('SessionLogDownloadController', () => {
     successful.store.set({ bySession: {} })
     success.resolve(new Response('zip'))
     await successRun
-    expect(successful.store.getSnapshot().bySession[SID]?.open).toBe(true)
+    expect(successful.store.getSnapshot().bySession[SID]?.open).toBe(false)
 
     const failure = Promise.withResolvers<Response>()
     const failing = new SessionLogDownloadController(() => failure.promise, vi.fn())

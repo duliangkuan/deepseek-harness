@@ -46,7 +46,7 @@ describe('SessionLogDownloadDialog', () => {
     await waitFor(() => { expect(b.dismiss).toHaveBeenCalledWith(SID) })
   })
 
-  it('renders the in-flight state and the settled browser download state', async () => {
+  it('renders the in-flight state and closes after the browser accepts the download', async () => {
     let release!: (response: Response) => void
     const pending = new Promise<Response>((resolve) => { release = resolve })
     const controller = new SessionLogDownloadController(() => pending, vi.fn())
@@ -56,7 +56,9 @@ describe('SessionLogDownloadDialog', () => {
     expect(await b.view.findByRole('dialog', { name: 'Exporting Session' })).toBeTruthy()
     release(new Response('zip', { status: 200 }))
     await download
-    expect(await b.view.findByRole('dialog', { name: 'Session download started' })).toBeTruthy()
+    await waitFor(() => {
+      expect(b.view.queryByRole('dialog', { name: 'Session download started' })).toBeNull()
+    })
   })
 
   it('uses fallback copy when a failure has no detail', async () => {
